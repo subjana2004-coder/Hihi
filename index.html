@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎲 Random Chaos Generator</title>
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1b1f3a;
+      --card: rgba(255,255,255,0.08);
+      --stroke: rgba(255,255,255,0.16);
+      --text:#f5f7ff;
+      --muted: rgba(245,247,255,0.72);
+      --accent:#7c4dff;
+      --accent2:#00e5ff;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 600px at 20% 15%, rgba(124,77,255,0.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(0,229,255,0.28), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .card{
+      width:min(820px, 94vw);
+      background:var(--card);
+      border:1px solid var(--stroke);
+      backdrop-filter: blur(12px);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:26px 22px 20px;
+      position:relative;
+    }
+    .top{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      font-size:14px;
+      color:var(--muted);
+      user-select:none;
+    }
+    h1{
+      margin:8px 0 6px;
+      font-size: clamp(24px, 4vw, 42px);
+      letter-spacing:-0.02em;
+    }
+    .sub{
+      margin:0 0 18px;
+      color:var(--muted);
+      font-size: clamp(14px, 2vw, 18px);
+      line-height:1.4;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+    }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.25fr 0.75fr; align-items:stretch; }
+    }
+    .panel{
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      border-radius:18px;
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .panel h2{
+      margin:0 0 10px;
+      font-size:16px;
+      color:rgba(255,255,255,0.9);
+      letter-spacing:0.02em;
+    }
+    .bigBox{
+      border:1px dashed rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.18);
+      border-radius:16px;
+      padding:16px;
+      min-height:140px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:8px;
+    }
+    .line1{ font-size:18px; }
+    .line2{ font-size:14px; color:var(--muted); }
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    button{
+      border:0;
+      border-radius:999px;
+      padding:12px 16px;
+      font-size:15px;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    button:active{ transform: scale(0.98); }
+    .primary{
+      color:#081018;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+    .ghost{
+      color:rgba(255,255,255,0.92);
+      background: rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.18);
+    }
+    .danger{
+      color:#160b0b;
+      background: linear-gradient(135deg, #ff5252, #ff8a80);
+    }
+    .tiny{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(255,255,255,0.62);
+    }
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      font-size:14px;
+      color:rgba(255,255,255,0.85);
+    }
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.18);
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;
+      padding:3px 8px;
+      border-radius:10px;
+      background: rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.14);
+      color:rgba(255,255,255,0.9);
+    }
+
+    /* floating emojis */
+    .fx{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .bub{
+      position:absolute;
+      font-size:18px;
+      opacity:0.95;
+      filter: drop-shadow(0 12px 12px rgba(0,0,0,0.35));
+      animation: rise 2.8s linear forwards;
+    }
+    @keyframes rise{
+      from{ transform: translateY(0) scale(1) rotate(0deg); opacity:0; }
+      10%{ opacity:1; }
+      to{ transform: translateY(-120vh) scale(1.25) rotate(18deg); opacity:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="fx" id="fx"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div class="badge">🌀 Freund*innen-Modus: <b>100%</b> Quatsch</div>
+        <div class="badge">📎 Copy-Paste ready</div>
+      </div>
+
+      <h1>🎭 Random Chaos Generator</h1>
+      <p class="sub">
+        Für Gruppenchats, Partys, Ausreden, spontane Ideen — klick drauf und lass es eskalieren.
+      </p>
+
+      <div class="grid">
+        <div class="panel">
+          <h2>Dein nächster Chat-Text</h2>
+          <div class="bigBox" id="box">
+            <div class="line1" id="mainLine">Klick auf „Gib mir Chaos“ 😈</div>
+            <div class="line2" id="subLine">…und ich spucke dir was Peinliches raus.</div>
+          </div>
+
+          <div class="btnRow">
+            <button class="primary" id="genBtn">🎲 Gib mir Chaos</button>
+            <button class="ghost" id="copyBtn">📋 Kopieren</button>
+            <button class="danger" id="panicBtn">🚨 PANIK (Alles zurücksetzen)</button>
+          </div>
+
+          <div class="tiny" id="status">Tipp: <span class="kbd">Leertaste</span> = neu würfeln • <span class="kbd">C</span> = kopieren</div>
+        </div>
+
+        <div class="panel">
+          <h2>Chaos-Kategorien</h2>
+          <div class="list">
+            <div class="pill">🫣 Ausrede des Tages <span class="kbd">A</span></div>
+            <div class="pill">🍕 Spontan-Plan <span class="kbd">P</span></div>
+            <div class="pill">🤡 Provokation (harmlos) <span class="kbd">T</span></div>
+            <div class="pill">🧠 Deep aber dumm <span class="kbd">D</span></div>
+            <div class="pill">💬 Antwort auf „Wo bist du?“ <span class="kbd">W</span></div>
+          </div>
+          <div class="tiny">Alles nur Spaß. Keine Beziehungen wurden bei der Erstellung verletzt. (Vielleicht.)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const fx = document.getElementById("fx");
+  const mainLine = document.getElementById("mainLine");
+  const subLine = document.getElementById("subLine");
+  const status = document.getElementById("status");
+
+  const bank = {
+    chaos: [
+      ["Ich komme gleich. Muss nur kurz mein Leben sortieren. 🧺", "ETA: irgendwann zwischen jetzt und „ups eingeschlafen“."],
+      ["Stellt euch vor: Wir treffen uns. Aber mit Stil. 😎", "Plan: wir tun so als wären wir organisiert."],
+      ["Wenn ich zu spät bin: blame die Zeit. ⏳", "Die Uhr hat angefangen, ohne mich zu laufen."],
+      ["Ich hab Hunger auf Chaos. Ähm… Pizza. 🍕", "Beides geht. Beides ist wichtig."],
+      ["Ich bin offiziell im 'Ich kann nicht, aber ich will'-Modus. 🫠", "Bitte motiviert mich wie ein Tamagotchi."],
+      ["Heute bin ich das Problem. Und die Lösung. Gleichzeitig. 🧠💥", "Mathe konnte ich nie, aber das hier schon."],
+      ["Ich bin gleich da. Also mental. Körperlich wird’s knapp. 🧍‍♂️➡️👻", "Teleport ist leider in Wartung."],
+      ["Wer hat Bock auf 1 (eins) spontanes Abenteuer? 🗺️", "Dresscode: ‚Ich hab’s versucht‘."],
+    ],
+    excuse: [
+      ["Sorry, ich kann nicht.", "Mein WLAN hat heute Gefühle."],
+      ["Ich bin unterwegs.", "In meinem Kopf. Zur Couch."],
+      ["Ich wäre gekommen…", "aber mein Akku ist bei 3% und ich bei 0%."],
+      ["Ich hab’s versucht, wirklich.", "Dann hab ich mich hingesetzt. Fehler."],
+      ["Ich kann nicht, ich muss...", "kurz so tun als wär ich erwachsen."],
+      ["Heute ist Selfcare.", "Und Selfcare sagt: nicht rausgehen. 😌"],
+      ["Ich bin gleich da.", "Ich muss nur noch 7x 'gleich' sagen."],
+    ],
+    plan: [
+      ["Plan:", "Treffen → Essen → Lachen → so tun als hätten wir Sport gemacht."],
+      ["Vorschlag:", "Spaziergang, aber mit Snack-Pausen wie Boss."],
+      ["Agenda:", "1) Kaffee 2) Gossip 3) Frieden in der Welt (optional)"],
+      ["Mission:", "Wir finden das beste Essen in 3km Umkreis. Wissenschaft! 🔬🍟"],
+      ["Idee:", "Wir gehen raus und testen, ob die Sonne noch existiert."],
+    ],
+    taunt: [
+      ["Hot Take:", "Du würdest in einem Horrorfilm als erstes 'Hallo?' rufen. 😭"],
+      ["Ich sag’s nur ungern:", "Dein Musikgeschmack ist... mutig. 🎧"],
+      ["Fun Fact:", "Du bist nicht faul. Du bist energiesparend. ♻️"],
+      ["Bro:", "Du bist die Art Mensch, die 'gleich' ernst meint."],
+      ["Gerücht:", "Du bist im Gruppenchat schneller als im echten Leben."],
+    ],
+    deep: [
+      ["Philosophie-Ecke:", "Wenn Pizza rund ist, warum ist der Karton eckig?"],
+      ["Gedanke:", "Vielleicht sind wir alle nur NPCs in jemandes Gruppenchats."],
+      ["Wichtig:", "Warum heißt es 'WLAN', wenn ich trotzdem LEIDEN muss?"],
+      ["Frage:", "Ist 'Morgen' nur 'Heute' mit mehr Angst?"],
+      ["These:", "Das Universum expandiert, genau wie meine To-Do-Liste."],
+    ],
+    where: [
+      ["Bin gleich da.", "Ich bin nur kurz in einer Parallelwelt falsch abgebogen."],
+      ["Wo ich bin?", "Zwischen 'unterwegs' und 'ich bereue alles'."],
+      ["Ich komme!", "GPS sagt: 'viel Glück'."],
+      ["Ich bin da.", "In 5 Minuten. (legendäre 5 Minuten)"],
+      ["Ich bin unterwegs.", "Mein Körper lädt noch… 67%."],
+    ]
+  };
+
+  function pick(arr){
+    return arr[Math.floor(Math.random()*arr.length)];
+  }
+
+  function popFX(n=12){
+    const emojis = ["✨","🌀","😂","🫠","🧃","🍕","😈","💥","🧠","🤝","🕺","🧊","🚀"];
+    for(let i=0;i<n;i++){
+      const el = document.createElement("div");
+      el.className = "bub";
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.left = (Math.random()*100) + "vw";
+      el.style.bottom = (-10 - Math.random()*10) + "vh";
+      el.style.fontSize = (16 + Math.random()*18) + "px";
+      el.style.animationDuration = (2.1 + Math.random()*1.7) + "s";
+      el.style.transform = `translateY(0) rotate(${(Math.random()*50-25)}deg)`;
+      fx.appendChild(el);
+      setTimeout(()=> el.remove(), 3200);
+    }
+  }
+
+  function setText(pair, label){
+    mainLine.textContent = pair[0];
+    subLine.textContent = pair[1];
+    status.innerHTML = `Kategorie: <b>${label}</b> • Tipp: <span class="kbd">Leertaste</span> = neu • <span class="kbd">C</span> = kopieren`;
+    popFX(14);
+  }
+
+  function genChaos(){
+    setText(pick(bank.chaos), "Chaos");
+  }
+  function genExcuse(){
+    setText(pick(bank.excuse), "Ausrede");
+  }
+  function genPlan(){
+    setText(pick(bank.plan), "Plan");
+  }
+  function genTaunt(){
+    setText(pick(bank.taunt), "Provokation");
+  }
+  function genDeep(){
+    setText(pick(bank.deep), "Deep aber dumm");
+  }
+  function genWhere(){
+    setText(pick(bank.where), "Wo bist du?");
+  }
+
+  document.getElementById("genBtn").addEventListener("click", genChaos);
+
+  async function copyText(){
+    const text = mainLine.textContent + "\n" + subLine.textContent;
+    try{
+      await navigator.clipboard.writeText(text);
+      status.innerHTML = `✅ Kopiert! Jetzt in den Chat werfen. • <span class="kbd">Leertaste</span> = neu`;
+      popFX(10);
+    }catch(e){
+      status.textContent = "Kopieren ging nicht (Browser blockt). Markier den Text manuell.";
+    }
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", copyText);
+
+  document.getElementById("panicBtn").addEventListener("click", () => {
+    mainLine.textContent = "Alles gut. Niemand hat was gesehen. 😌";
+    subLine.textContent = "Klick wieder auf „Gib mir Chaos“ wenn du bereit bist.";
+    status.textContent = "Zurückgesetzt. Frieden wurde wiederhergestellt. (Kurz.)";
+    popFX(6);
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (k === " "){ e.preventDefault(); genChaos(); }
+    if (k === "c"){ copyText(); }
+    if (k === "a"){ genExcuse(); }
+    if (k === "p"){ genPlan(); }
+    if (k === "t"){ genTaunt(); }
+    if (k === "d"){ genDeep(); }
+    if (k === "w"){ genWhere(); }
+  });
+
+  // Start with a small pop
+  popFX(10);
+</script>
+</body>
+</html>
